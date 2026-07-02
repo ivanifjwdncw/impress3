@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmileHub — Agent Assist Console</title>
+<style>
+  :root{
+    --bg:#f4f5f7;
+    --surface:#ffffff;
+    --border:#e6e8ec;
+    --text:#1a1d23;
+    --text-2:#5b6472;
+    --text-3:#8b93a1;
+    --brand:#3b6ef6;
+    --brand-soft:#eef3fe;
+    --p1:#dc2626; --p1-bg:#fef2f2; --p1-bd:#fecaca;
+    --p2:#ea580c; --p2-bg:#fff7ed; --p2-bd:#fed7aa;
+    --p3:#ca8a04; --p3-bg:#fefce8; --p3-bd:#fde68a;
+    --p4:#64748b; --p4-bg:#f1f5f9; --p4-bd:#e2e8f0;
+    --green:#16a34a; --green-bg:#f0fdf4;
+    --amber:#b45309; --amber-bg:#fffbeb; --amber-bd:#fcd34d;
+    --shadow:0 1px 3px rgba(16,24,40,.06),0 1px 2px rgba(16,24,40,.04);
+    --shadow-lg:0 10px 24px rgba(16,24,40,.08);
+    --r:8px;
+    font-size:15px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--text);
+    display:flex;flex-direction:column;overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- Top bar ---------- */
+  header{
+    background:var(--surface);border-bottom:1px solid var(--border);
+    padding:10px 20px;flex-shrink:0;z-index:20;
+  }
+  .topbar-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;margin-right:4px}
+  .brand-logo{
+    width:32px;height:32px;border-radius:var(--r);
+    background:linear-gradient(135deg,#3b6ef6,#7c3aed);
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-size:15px;font-weight:800;letter-spacing:-.02em;
+  }
+  .brand h1{font-size:15px;font-weight:700;letter-spacing:-.01em}
+  .brand span{display:block;font-size:11px;font-weight:500;color:var(--text-3)}
+  .stats{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1}
+  .stat-chip{
+    display:inline-flex;align-items:center;gap:6px;
+    background:var(--bg);border:1px solid var(--border);border-radius:999px;
+    padding:4px 11px;font-size:12px;font-weight:600;color:var(--text-2);
+    white-space:nowrap;
+  }
+  .stat-chip b{color:var(--text);font-weight:700}
+  .stat-chip .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+  .stat-chip.p1{background:var(--p1-bg);border-color:var(--p1-bd);color:var(--p1)}
+  .stat-chip.p2{background:var(--p2-bg);border-color:var(--p2-bd);color:var(--p2)}
+  .stat-chip.p3{background:var(--p3-bg);border-color:var(--p3-bd);color:var(--p3)}
+  .stat-chip.p4{background:var(--p4-bg);border-color:var(--p4-bd);color:var(--p4)}
+  .intent-stats{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .intent-stat{
+    display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+    color:var(--text-2);background:var(--bg);border:1px solid var(--border);
+    border-radius:999px;padding:2px 9px;white-space:nowrap;
+  }
+  .intent-stat .dot{width:6px;height:6px;border-radius:50%}
+  .demo-toggle{
+    border:1px solid var(--border);background:var(--surface);color:var(--text);
+    border-radius:var(--r);padding:8px 14px;font-size:13px;font-weight:600;
+    cursor:pointer;box-shadow:var(--shadow);transition:all .15s;white-space:nowrap;
+    font-family:inherit;
+  }
+  .demo-toggle:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
+  .demo-toggle.active{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
+
+  /* ---------- Demo panel ---------- */
+  #demoPanel{
+    background:#fbfcfe;border-bottom:1px solid var(--border);
+    padding:0 20px;max-height:0;overflow:hidden;transition:max-height .25s ease,padding .25s ease;
+    flex-shrink:0;
+  }
+  #demoPanel.open{max-height:150px;padding:14px 20px}
+  .demo-inner{display:flex;flex-direction:column;gap:10px;max-width:1100px}
+  .demo-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .demo-row input[type=text]{
+    flex:1;min-width:240px;border:1px solid var(--border);border-radius:var(--r);
+    padding:9px 12px;font-size:13.5px;font-family:inherit;background:#fff;
+    outline:none;transition:border .15s;
+  }
+  .demo-row input[type=text]:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(59,110,246,.12)}
+  .demo-row select{
+    border:1px solid var(--border);border-radius:var(--r);padding:9px 10px;
+    font-size:13px;font-family:inherit;background:#fff;cursor:pointer;outline:none;
+  }
+  .btn{
+    border:none;border-radius:var(--r);padding:9px 16px;font-size:13px;font-weight:600;
+    cursor:pointer;font-family:inherit;transition:all .15s;
+  }
+  .btn-primary{background:var(--brand);color:#fff;box-shadow:var(--shadow)}
+  .btn-primary:hover{background:#2f5be0}
+  .sample-btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .sample-btns .lbl{font-size:11.5px;font-weight:600;color:var(--text-3);margin-right:2px}
+  .sample-btn{
+    border:1px solid var(--border);background:#fff;border-radius:999px;
+    padding:5px 12px;font-size:12px;font-weight:500;color:var(--text-2);
+    cursor:pointer;font-family:inherit;transition:all .15s;max-width:340px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .sample-btn:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
+
+  /* ---------- Main layout ---------- */
+  main{
+    flex:1;display:grid;grid-template-columns:340px 1fr 380px;
+    gap:14px;padding:14px 20px;min-height:0;
+  }
+  .pane{
+    background:var(--surface);border:1px solid var(--border);border-radius:12px;
+    box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:0;overflow:hidden;
+  }
+  .pane-head{
+    padding:12px 16px;border-bottom:1px solid var(--border);
+    display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0;
+  }
+  .pane-head h2{font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--text-2)}
+  .pane-head .sub{font-size:11.5px;color:var(--text-3);font-weight:500}
+  .pane-body{flex:1;overflow-y:auto;min-height:0}
+
+  /* ---------- Queue ---------- */
+  .queue-card{
+    padding:11px 14px 11px 12px;border-bottom:1px solid var(--border);cursor:pointer;
+    border-left:3px solid transparent;transition:background .12s;position:relative;
+  }
+  .queue-card:hover{background:#f8fafc}
+  .queue-card.selected{background:var(--brand-soft)}
+  .queue-card.prio-1{border-left-color:var(--p1)}
+  .queue-card.done{opacity:.55}
+  .queue-card.escalated{background:var(--p1-bg)}
+  .queue-card.escalated.selected{background:#fde8e8}
+  .qc-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+  .pill{
+    font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 8px;letter-spacing:.02em;
+  }
+  .pill.p1{background:var(--p1);color:#fff}
+  .pill.p2{background:var(--p2);color:#fff}
+  .pill.p3{background:var(--p3);color:#fff}
+  .pill.p4{background:var(--p4);color:#fff}
+  .lang-badge{
+    font-size:10.5px;font-weight:700;color:var(--text-2);background:var(--bg);
+    border:1px solid var(--border);border-radius:999px;padding:2px 8px;
+  }
+  .intent-chip{
+    font-size:10.5px;font-weight:600;border-radius:999px;padding:2px 8px;
+  }
+  .flag-badge{
+    font-size:10px;font-weight:700;border-radius:4px;padding:2px 6px;letter-spacing:.01em;
+  }
+  .flag-badge.clinical{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-bd)}
+  .flag-badge.pii{background:var(--p1-bg);color:var(--p1);border:1px solid var(--p1-bd)}
+  .flag-badge.nolocal{background:var(--p4-bg);color:var(--p4);border:1px solid var(--p4-bd)}
+  .qc-text{
+    font-size:12.5px;color:var(--text-2);line-height:1.45;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .qc-status{position:absolute;top:10px;right:12px;font-size:13px}
+  @keyframes glowIn{
+    0%{background:#dbeafe;box-shadow:inset 0 0 0 2px var(--brand)}
+    70%{background:#dbeafe;box-shadow:inset 0 0 0 2px var(--brand)}
+    100%{background:transparent;box-shadow:none}
+  }
+  .queue-card.glow{animation:glowIn 1.5s ease-out}
+
+  /* ---------- Conversation ---------- */
+  .toggle{
+    display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;
+    font-weight:600;color:var(--text-2);user-select:none;
+  }
+  .toggle .track{
+    width:32px;height:18px;border-radius:999px;background:#d3d8e0;position:relative;transition:background .15s;
+  }
+  .toggle .track::after{
+    content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;
+    top:2px;left:2px;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.2);
+  }
+  .toggle input{display:none}
+  .toggle input:checked + .track{background:var(--brand)}
+  .toggle input:checked + .track::after{left:16px}
+  .thread{padding:20px 18px;display:flex;flex-direction:column;gap:4px}
+  .bubble-row{display:flex;flex-direction:column;max-width:78%}
+  .bubble-row.from-patient{align-self:flex-start}
+  .bubble-row.from-agent{align-self:flex-end;align-items:flex-end}
+  .thread.patient-view .bubble-row.from-patient{align-self:flex-end;align-items:flex-end}
+  .thread.patient-view .bubble-row.from-agent{align-self:flex-start;align-items:flex-start}
+  .bubble{
+    padding:11px 14px;border-radius:14px;font-size:13.5px;line-height:1.55;white-space:pre-wrap;
+  }
+  .bubble.patient{background:#eef1f5;color:var(--text);border-bottom-left-radius:4px}
+  .bubble.agent{background:var(--brand);color:#fff;border-bottom-right-radius:4px}
+  .thread.patient-view .bubble.patient{background:var(--brand);color:#fff;border-radius:14px;border-bottom-right-radius:4px}
+  .thread.patient-view .bubble.agent{background:#eef1f5;color:var(--text);border-radius:14px;border-bottom-left-radius:4px}
+  .bubble-meta{font-size:10.5px;color:var(--text-3);margin:5px 4px 12px;font-weight:500}
+  .gist-block{
+    font-size:12px;color:var(--text-3);font-style:italic;background:#f7f8fa;
+    border:1px dashed var(--border);border-radius:var(--r);
+    padding:8px 12px;margin:2px 0 12px;line-height:1.5;
+  }
+  .thread-empty{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    height:100%;color:var(--text-3);gap:10px;padding:40px;text-align:center;
+  }
+  .thread-empty p{font-size:13px;max-width:260px;line-height:1.5}
+  .pv-note{
+    text-align:center;font-size:11px;color:var(--text-3);background:#f7f8fa;
+    border-radius:999px;padding:4px 12px;align-self:center;margin-bottom:14px;font-weight:500;
+  }
+  .composer{
+    display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--border);
+    background:#fbfcfe;flex-shrink:0;
+  }
+  .composer input{
+    flex:1;border:1px solid var(--border);border-radius:var(--r);padding:9px 12px;
+    font-size:13.5px;font-family:inherit;background:#fff;outline:none;transition:border .15s;
+    min-width:0;
+  }
+  .composer input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(59,110,246,.12)}
+  .composer input:disabled{background:#f4f5f7;cursor:not-allowed}
+  .composer .btn:disabled{background:#c9ced6;cursor:default;box-shadow:none}
+  .composer.hidden{display:none}
+
+  /* ---------- Assist panel ---------- */
+  .assist{padding:16px;display:flex;flex-direction:column;gap:14px}
+  .assist-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .field{
+    background:#fafbfc;border:1px solid var(--border);border-radius:var(--r);padding:9px 12px;
+  }
+  .field.full{grid-column:1 / -1}
+  .field .k{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-3);margin-bottom:4px}
+  .field .v{font-size:13px;font-weight:600;color:var(--text)}
+  .field .v.small{font-weight:500;font-size:12.5px;line-height:1.5;color:var(--text-2)}
+  .prio-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .prio-reason{font-size:12px;color:var(--text-2);font-weight:500}
+  .flags-stack{display:flex;flex-direction:column;gap:6px}
+  .flag-banner{
+    display:flex;align-items:flex-start;gap:8px;border-radius:var(--r);padding:9px 12px;
+    font-size:12.5px;font-weight:600;line-height:1.4;
+  }
+  .flag-banner.clinical{background:var(--amber-bg);border:1px solid var(--amber-bd);color:var(--amber)}
+  .flag-banner.pii{background:var(--p1-bg);border:1px solid var(--p1-bd);color:var(--p1)}
+  .flag-banner.nolocal{background:var(--p4-bg);border:1px solid var(--p4-bd);color:var(--p4)}
+  .suggest-label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .suggest-label .k{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-3)}
+  textarea.suggest{
+    width:100%;min-height:140px;border:1px solid var(--border);border-radius:var(--r);
+    padding:11px 12px;font-size:13px;font-family:inherit;line-height:1.55;resize:vertical;
+    outline:none;background:#fff;color:var(--text);transition:border .15s;
+  }
+  textarea.suggest:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(59,110,246,.12)}
+  .no-suggest{
+    background:#fafbfc;border:1px dashed var(--border);border-radius:var(--r);
+    padding:18px 14px;text-align:center;color:var(--text-2);font-size:13px;line-height:1.5;
+  }
+  .no-suggest b{display:block;color:var(--text);margin-bottom:4px;font-size:13.5px}
+  .assist-actions{display:flex;gap:8px}
+  .btn-approve{flex:1;background:var(--green);color:#fff;box-shadow:var(--shadow)}
+  .btn-approve:hover{background:#15803d}
+  .btn-approve:disabled{background:#c9ced6;cursor:default;box-shadow:none}
+  .btn-escalate{
+    flex:1;background:#fff;color:var(--p1);border:1px solid var(--p1-bd);
+  }
+  .btn-escalate:hover{background:var(--p1-bg)}
+  .btn-escalate:disabled{color:#c9ced6;border-color:var(--border);background:#fff;cursor:default}
+  .sent-note{
+    background:var(--green-bg);border:1px solid #bbf7d0;color:var(--green);
+    border-radius:var(--r);padding:9px 12px;font-size:12.5px;font-weight:600;text-align:center;
+  }
+  .esc-note{
+    background:var(--p1-bg);border:1px solid var(--p1-bd);color:var(--p1);
+    border-radius:var(--r);padding:9px 12px;font-size:12.5px;font-weight:600;text-align:center;
+  }
+  .assist-empty{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    height:100%;color:var(--text-3);gap:10px;padding:40px;text-align:center;
+  }
+  .assist-empty p{font-size:13px;max-width:220px;line-height:1.5}
+
+  /* ---------- Footer & toast ---------- */
+  footer{
+    flex-shrink:0;padding:9px 20px;border-top:1px solid var(--border);background:var(--surface);
+    font-size:11px;color:var(--text-3);text-align:center;line-height:1.5;
+  }
+  #toast{
+    position:fixed;bottom:56px;left:50%;transform:translateX(-50%) translateY(16px);
+    background:#1a1d23;color:#fff;border-radius:999px;padding:10px 20px;
+    font-size:13px;font-weight:600;box-shadow:var(--shadow-lg);
+    opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:100;
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media (max-width:1180px){
+    main{grid-template-columns:280px 1fr 320px;padding:10px;gap:10px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="topbar-row">
+    <div class="brand">
+      <div class="brand-logo">SH</div>
+      <div>
+        <h1>SmileHub <span style="display:inline;color:var(--text-3);font-weight:600">· Agent Assist</span></h1>
+        <span>Patient-care console — orthodontics chat</span>
+      </div>
+    </div>
+    <div class="stats" id="statsBar"></div>
+    <button class="demo-toggle" id="demoToggleBtn">Live demo — send as patient</button>
+  </div>
+  <div class="intent-stats" id="intentStats"></div>
+</header>
+
+<div id="demoPanel">
+  <div class="demo-inner">
+    <div class="demo-row">
+      <input type="text" id="demoInput" placeholder="Type a patient message… (e.g. 'My aligner cracked, can I keep wearing it?')">
+      <select id="demoLang">
+        <option value="es">Spanish (ES)</option>
+        <option value="en" selected>English (EN)</option>
+        <option value="fr">French (FR)</option>
+        <option value="de">German (DE)</option>
+        <option value="it">Italian (IT)</option>
+        <option value="pt">Portuguese (PT)</option>
+      </select>
+      <button class="btn btn-primary" id="demoSendBtn">Send as patient</button>
+    </div>
+    <div class="sample-btns" id="sampleBtns">
+      <span class="lbl">Samples:</span>
+    </div>
+  </div>
+</div>
+
+<main>
+  <!-- Left: queue -->
+  <section class="pane">
+    <div class="pane-head">
+      <h2>Queue</h2>
+      <span class="sub" id="queueSub"></span>
+    </div>
+    <div class="pane-body" id="queueList"></div>
+  </section>
+
+  <!-- Center: conversation -->
+  <section class="pane">
+    <div class="pane-head">
+      <h2>Conversation</h2>
+      <label class="toggle">
+        <input type="checkbox" id="patientViewToggle">
+        <span class="track"></span>
+        Patient view
+      </label>
+    </div>
+    <div class="pane-body" id="conversation"></div>
+    <div class="composer" id="composer">
+      <input type="text" id="composerInput" placeholder="Type a reply to the patient…">
+      <button class="btn btn-primary" id="composerSendBtn">Send</button>
+    </div>
+  </section>
+
+  <!-- Right: assist -->
+  <section class="pane">
+    <div class="pane-head">
+      <h2>Assist</h2>
+      <span class="sub">AI suggestions · human approval required</span>
+    </div>
+    <div class="pane-body" id="assistPanel"></div>
+  </section>
+</main>
+
+<footer>
+  Demo: language detection, translation gist, reply suggestion and urgency scoring are simulated locally with rules/templates.
+  In production these are a single LLM call with the same human-approval flow.
+</footer>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   DATA — inlined from 03-mock-data-pack (messages.json)
+   ============================================================ */
+const MESSAGES = [
+  { "id": "m001", "lang": "es", "text": "Hola, hace 5 días pedí mi nuevo alineador y todavía no me llega. ¿Sabéis cuándo llegará?" },
+  { "id": "m002", "lang": "en", "text": "Hi - is it normal for my teeth to hurt a lot after putting in a new aligner? Started this morning." },
+  { "id": "m003", "lang": "it", "text": "Buongiorno, come faccio a prenotare la prossima visita di controllo?" },
+  { "id": "m004", "lang": "fr", "text": "Bonjour, j'ai perdu un aligneur hier soir. Qu'est-ce que je dois faire ?" },
+  { "id": "m005", "lang": "de", "text": "Hallo, kann ich mit den Alignern Kaffee trinken oder muss ich sie rausnehmen?" },
+  { "id": "m006", "lang": "es", "text": "Buenas, ¿cuándo me llega el alineador? Lo pedí la semana pasada y nada." },
+  { "id": "m007", "lang": "en", "text": "My new aligners are really tight and my teeth are sore, is that ok??" },
+  { "id": "m008", "lang": "pt", "text": "Olá, preciso de marcar a minha próxima consulta de acompanhamento. Como faço?" },
+  { "id": "m009", "lang": "es", "text": "He perdido un alineador, ¿qué hago ahora? ¿Paso al siguiente?" },
+  { "id": "m010", "lang": "en", "text": "Can I drink tea with my aligners in or should I take them out first?" },
+  { "id": "m011", "lang": "fr", "text": "Bonjour, ma commande d'aligneurs n'est toujours pas arrivée, ça fait une semaine." },
+  { "id": "m012", "lang": "it", "text": "È normale che i denti facciano male dopo aver messo il nuovo allineatore?" },
+  { "id": "m013", "lang": "de", "text": "Wann kommt mein neuer Aligner an? Bestellt vor 6 Tagen, noch nichts." },
+  { "id": "m014", "lang": "nl", "text": "Hoi, hoe boek ik mijn volgende controle-afspraak?" },
+  { "id": "m015", "lang": "es", "text": "¿Puedo beber café con los alineadores puestos o me los tengo que quitar?" },
+  { "id": "m016", "lang": "en", "text": "I lost one of my aligners. Do I move to the next set or wait?" },
+  { "id": "m017", "lang": "pl", "text": "Dzień dobry, czy to normalne, że zęby bolą po założeniu nowej nakładki?" },
+  { "id": "m018", "lang": "fr", "text": "Comment puis-je réserver mon prochain rendez-vous de contrôle ?" },
+  { "id": "m019", "lang": "en", "text": "Hey, my treatment plan says 14 aligners but I'm confused which week I'm on, can you check my account? DOB 12/03/1994, ref IMP-44821." },
+  { "id": "m020", "lang": "es", "text": "Tengo una grieta en uno de los alineadores, ¿puedo seguir usándolo?" },
+  { "id": "m021", "lang": "it", "text": "Posso bere il caffè con gli allineatori o devo toglierli?" },
+  { "id": "m022", "lang": "en", "text": "Is the soreness normal? It's day 2 with the new set and it still aches when I bite." },
+  { "id": "m023", "lang": "de", "text": "Ich habe meinen Aligner verloren. Was soll ich jetzt tun?" },
+  { "id": "m024", "lang": "es", "text": "¿Cuándo llega mi pedido? Llevo esperando más de una semana y estoy preocupada." },
+  { "id": "m025", "lang": "ro", "text": "Bună ziua, cum îmi programez următoarea vizită de control?" },
+  { "id": "m026", "lang": "en", "text": "I'm getting married in 3 weeks and want to know if my front teeth will be straighter by then — quite anxious about it honestly." },
+  { "id": "m027", "lang": "fr", "text": "Est-ce normal d'avoir mal aux dents après avoir changé d'aligneur ?" },
+  { "id": "m028", "lang": "es", "text": "¿Cómo reservo mi próxima cita de revisión? No encuentro dónde hacerlo en la app." },
+  { "id": "m029", "lang": "en", "text": "Order still hasn't arrived, ordered 8 days ago. This is the second time it's been slow." },
+  { "id": "m030", "lang": "it", "text": "Ho perso un allineatore, devo passare al successivo o aspettare?" },
+  { "id": "m031", "lang": "es", "text": "¿El dolor es normal? Llevo dos días con los nuevos y todavía me molesta al morder." },
+  { "id": "m032", "lang": "en", "text": "Where's my aligner order? Been over a week now." },
+  { "id": "m033", "lang": "de", "text": "Wie buche ich meinen nächsten Kontrolltermin?" },
+  { "id": "m034", "lang": "fr", "text": "Puis-je boire un café avec les aligneurs ou dois-je les enlever ?" },
+  { "id": "m035", "lang": "en", "text": "Hi, can I eat with my aligners in or do I need to take them out every time?" },
+  { "id": "m036", "lang": "pt", "text": "É normal sentir dor nos dentes depois de trocar de alinhador?" },
+  { "id": "m037", "lang": "es", "text": "Perdí un alineador en un restaurante anoche. ¿Qué hago?" },
+  { "id": "m038", "lang": "it", "text": "Quando arriva il mio ordine? Ho aspettato più di una settimana." },
+  { "id": "m039", "lang": "en", "text": "Quick one — how do I book my next check-up appointment?" },
+  { "id": "m040", "lang": "nl", "text": "Is het normaal dat mijn tanden pijn doen na een nieuwe aligner?" },
+  { "id": "m041", "lang": "es", "text": "¿Puedo comer con los alineadores puestos o me los quito siempre?" },
+  { "id": "m042", "lang": "en", "text": "Still waiting on my replacement aligners, it's been 9 days. Any update?" },
+  { "id": "m043", "lang": "de", "text": "Meine Zähne tun nach dem Wechsel ziemlich weh. Ist das normal?" },
+  { "id": "m044", "lang": "fr", "text": "J'ai cassé un aligneur en le retirant. Est-ce que je peux continuer à le porter ?" },
+  { "id": "m045", "lang": "it", "text": "Come prenoto il prossimo controllo? Non trovo dove farlo nell'app." },
+  { "id": "m046", "lang": "en", "text": "Do I need to take my aligners out to drink water? Or is water ok?" },
+  { "id": "m047", "lang": "es", "text": "Hola, ¿es normal sentir presión los primeros días con un alineador nuevo?" },
+  { "id": "m048", "lang": "pt", "text": "Onde está a minha encomenda? Já passou mais de uma semana." },
+  { "id": "m049", "lang": "fr", "text": "J'ai perdu mon aligneur. Je dois revenir à l'ancien ou passer au suivant ?" },
+  { "id": "m050", "lang": "en", "text": "How do I book a check-up? Can't find the option anywhere in the app." },
+  { "id": "m051", "lang": "de", "text": "Darf ich mit den Alignern Tee trinken oder muss ich sie herausnehmen?" },
+  { "id": "m052", "lang": "es", "text": "Mi pedido de alineadores no ha llegado y ya pasaron 10 días. ¿Qué pasa?" },
+  { "id": "m053", "lang": "it", "text": "Ho perso un allineatore ieri. Cosa devo fare adesso?" },
+  { "id": "m054", "lang": "en", "text": "Teeth are aching a lot since I switched sets yesterday. Should I be worried?" },
+  { "id": "m055", "lang": "ro", "text": "Pot să beau cafea cu aligneorii pe dinți sau trebuie să îi scot?" },
+  { "id": "m056", "lang": "fr", "text": "Ma commande n'est toujours pas là après une semaine. Pouvez-vous vérifier ?" },
+  { "id": "m057", "lang": "es", "text": "¿Cómo reservo la cita de control? Quiero ir la semana que viene." },
+  { "id": "m058", "lang": "en", "text": "Cracked one of my aligners slightly. Can I keep wearing it or do I need a new one?" },
+  { "id": "m059", "lang": "pl", "text": "Gdzie jest moja przesyłka? Zamówiłem ponad tydzień temu." },
+  { "id": "m060", "lang": "de", "text": "Ich habe einen Aligner verloren. Soll ich zum nächsten Satz wechseln?" },
+  { "id": "m061", "lang": "it", "text": "È normale che faccia male masticare con il nuovo allineatore?" },
+  { "id": "m062", "lang": "en", "text": "Can I have a coffee with my aligners in, or does it stain them?" },
+  { "id": "m063", "lang": "es", "text": "Quiero reservar mi próxima revisión, ¿cómo lo hago desde la app?" },
+  { "id": "m064", "lang": "fr", "text": "Mes dents sont sensibles depuis le nouvel aligneur. C'est normal au début ?" },
+  { "id": "m065", "lang": "nl", "text": "Mijn aligner is nog steeds niet aangekomen na een week. Kunt u kijken?" },
+  { "id": "m066", "lang": "en", "text": "I think I threw my aligner out with a napkin at lunch. What do I do now??" },
+  { "id": "m067", "lang": "es", "text": "¿Es normal que duela al cambiar de alineador? Es mi primera vez." },
+  { "id": "m068", "lang": "it", "text": "Posso mangiare con gli allineatori o devo toglierli ogni volta?" },
+  { "id": "m069", "lang": "de", "text": "Wann kommt meine Bestellung? Bestellt vor über einer Woche, noch nichts da." },
+  { "id": "m070", "lang": "en", "text": "How do I schedule my next appointment? Want to come in before my holiday." },
+  { "id": "m071", "lang": "fr", "text": "Puis-je manger avec les aligneurs ou faut-il les enlever à chaque fois ?" },
+  { "id": "m072", "lang": "es", "text": "Se me ha roto un alineador, ¿lo puedo seguir llevando hasta que llegue otro?" },
+  { "id": "m073", "lang": "pt", "text": "É normal os dentes doerem nos primeiros dias com um alinhador novo?" },
+  { "id": "m074", "lang": "en", "text": "My aligner hasn't shown up and it's been ten days. Getting a bit worried." },
+  { "id": "m075", "lang": "it", "text": "Come faccio a prenotare la prossima visita? Vorrei venire la prossima settimana." },
+  { "id": "m076", "lang": "de", "text": "Darf ich mit den Alignern essen oder muss ich sie jedes Mal herausnehmen?" },
+  { "id": "m077", "lang": "es", "text": "Perdí un alineador en el gimnasio. ¿Vuelvo al anterior o sigo con el siguiente?" },
+  { "id": "m078", "lang": "en", "text": "Is it normal that my teeth feel loose-ish after a new aligner? Bit scary." },
+  { "id": "m079", "lang": "fr", "text": "Comment réserver mon rendez-vous de suivi sur l'application ?" },
+  { "id": "m080", "lang": "ca", "text": "Hola, encara no m'ha arribat l'alineador. Fa més d'una setmana. Podeu mirar-ho?" },
+  { "id": "m081", "lang": "en", "text": "Can I drink anything other than water with aligners in? What about sparkling water?" },
+  { "id": "m082", "lang": "es", "text": "Hola, llevo el alineador nuevo y me duele bastante. ¿Es normal o algo va mal?" },
+  { "id": "m083", "lang": "it", "text": "Il mio ordine non è ancora arrivato dopo più di una settimana. Potete controllare?" },
+  { "id": "m084", "lang": "de", "text": "Ich habe meinen Aligner zerbrochen. Kann ich ihn weiter tragen?" },
+  { "id": "m085", "lang": "en", "text": "Where can I book my next check-up? I don't see it in the menu." },
+  { "id": "m086", "lang": "fr", "text": "J'ai perdu un aligneur ce week-end. Dois-je commander un remplacement ?" },
+  { "id": "m087", "lang": "es", "text": "¿Puedo tomar té o café sin quitarme los alineadores?" },
+  { "id": "m088", "lang": "pt", "text": "Como marco a minha próxima consulta de controlo na aplicação?" },
+  { "id": "m089", "lang": "en", "text": "Day 3 on the new set and still really sore when I chew. Normal or not?" },
+  { "id": "m090", "lang": "it", "text": "Posso bere acqua con gli allineatori o devo toglierli anche per quello?" },
+  { "id": "m091", "lang": "es", "text": "¿Cuándo me llegan los alineadores? Ya van casi dos semanas sin noticias." },
+  { "id": "m092", "lang": "de", "text": "Ist es normal, dass die Zähne nach einem neuen Aligner wehtun?" },
+  { "id": "m093", "lang": "en", "text": "Lost my aligner on a flight. Should I go back to the old one or move forward?" },
+  { "id": "m094", "lang": "fr", "text": "Est-ce que je peux boire un café avec les aligneurs, ça les tache ?" },
+  { "id": "m095", "lang": "en", "text": "Honestly really stressed — I have a big job interview Monday and my aligner cracked. Will it look obvious if I don't wear it for two days?" },
+  { "id": "m096", "lang": "es", "text": "¿Cómo reservo mi cita? Necesito ir antes de irme de viaje el día 20." },
+  { "id": "m097", "lang": "it", "text": "I denti mi fanno male dal cambio di ieri. È normale o devo preoccuparmi?" },
+  { "id": "m098", "lang": "en", "text": "Can you check what aligner number I should be on? I've lost track. Ref IMP-51200, DOB 04/07/1990." },
+  { "id": "m099", "lang": "de", "text": "Wie buche ich einen Kontrolltermin? Ich finde es in der App nicht." },
+  { "id": "m100", "lang": "es", "text": "Se me cayó un alineador por el desagüe. ¿Qué hago, sigo con el siguiente?" },
+  { "id": "m101", "lang": "fr", "text": "Mes aligneurs ne sont pas encore arrivés, ça fait neuf jours. Une mise à jour ?" },
+  { "id": "m102", "lang": "en", "text": "Quick q — is mild pain after a new aligner something to worry about or just normal?" },
+  { "id": "m103", "lang": "pt", "text": "Posso comer com os alinhadores ou tenho de os tirar sempre?" },
+  { "id": "m104", "lang": "it", "text": "Come prenoto il prossimo controllo dall'app? Non riesco a trovarlo." },
+  { "id": "m105", "lang": "en", "text": "My teeth really ache today, two days into the new aligner. That expected?" }
+];
+
+/* Inlined from 03-mock-data-pack (agent_replies.json) — tone source for reply templates */
+const AGENT_REPLIES = [
+  { "reply_to_like": "m001", "lang": "es", "agent_text": "¡Hola! Gracias por escribir. Los pedidos suelen tardar de 5 a 7 días laborables desde el envío. Si para el viernes no te ha llegado, avísame y reclamo al mensajero." },
+  { "reply_to_like": "m002", "lang": "en", "agent_text": "Hi! Some soreness in the first 2-3 days of a new aligner is totally normal — it means it's working. It should ease off. If the pain is sharp or lasts longer than a few days, let us know. A normal painkiller is fine." },
+  { "reply_to_like": "m003", "lang": "it", "agent_text": "Ciao! Puoi prenotare la prossima visita direttamente nell'app SmileHub: vai su 'Appuntamenti' e scegli uno slot nella tua clinica. Vuoi che ti mandi il link?" },
+  { "reply_to_like": "m004", "lang": "fr", "agent_text": "Désolé d'entendre ça ! Ne passez pas à l'aligneur suivant. Remettez l'aligneur précédent pour le moment et nous organiserons un remplacement. Pouvez-vous me dire quel numéro vous avez perdu ?" },
+  { "reply_to_like": "m007", "lang": "en", "agent_text": "Hey! Yes that's normal — new sets are always a bit tight for the first couple of days, that's the aligner doing its job. Should settle soon. Shout if it's still bad after 3-4 days." },
+  { "reply_to_like": "m005", "lang": "de", "agent_text": "Hallo! Bitte nimm die Aligner zum Trinken heraus — außer bei stillem Wasser. Heiße Getränke wie Kaffee können sie verformen und verfärben. Danach kurz ausspülen und wieder einsetzen." },
+  { "reply_to_like": "m009", "lang": "es", "agent_text": "¡No te preocupes! No pases al siguiente. Vuelve al alineador anterior de momento para mantener el progreso y te gestionamos un recambio. ¿Me confirmas qué número perdiste?" },
+  { "reply_to_like": "m019", "lang": "en", "agent_text": "Let me take a look at your account — one moment. [agent opens internal record] You're currently on aligner 6 of 14, due to change to set 7 this Friday." },
+  { "reply_to_like": "m035", "lang": "en", "agent_text": "Hi! You'll need to take them out to eat — anything other than plain water means removing them. Give them a quick rinse before popping them back in." },
+  { "reply_to_like": "m032", "lang": "en", "agent_text": "Hi there! Deliveries usually take 5-7 working days from dispatch. Let me check yours — if it's past that I'll chase the courier and get back to you today." },
+  { "reply_to_like": "m039", "lang": "en", "agent_text": "Hi! Easiest way is in the SmileHub app under 'Appointments' → 'Book a check-up', then pick a slot at your clinic. Want me to drop you the direct link?" },
+  { "reply_to_like": "m016", "lang": "en", "agent_text": "Hi! Don't jump ahead to the next set — go back to your previous aligner to hold your progress, and we'll sort a replacement. Which aligner number was it?" }
+];
+
+/* ============================================================
+   CORE LOGIC — simulated AI (rule-based, fully local)
+   ============================================================ */
+
+/* Lowercase + strip diacritics so keyword rules are accent-insensitive */
+function norm(s){
+  return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+const PII_RE = /imp-\d+|\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/i;
+
+/* Life-event / emotional-stakes cues that force a human review */
+const LIFE_EVENT_RE = /wedding|married|marry\b|\bboda\b|casament|mariage|matrimonio|hochzeit|interview|colloquio|entrevista/;
+
+const INTENT_RULES = [
+  { intent: "damaged_aligner",
+    re: /\bcrack|\broto\b|\brota\b|grieta|\bcasse\b|zerbroch|\brotto\b|\bbroke\b|broken|beschadig|damaged/ },
+  { intent: "lost_aligner",
+    re: /\bperd|verloren|\bperso\b|\blost\b|threw|\bcayo\b|desague|zgubi|kwijt/ },
+  { intent: "pain_soreness",
+    re: /duel[ea]|dolor|\bdor\b|\bpain\b|hurt|sore|\bach(e|es|ed|ing)\b|mal aux|mal a la|fa mal|fan mal|\bmale\b|wehtun|\bweh\b|doerem|\bbol\w*|pijn|molesta|presion|sensibl|loose|dolen/ },
+  { intent: "delivery_delay",
+    re: /pedido|\bpedi\b|\blleg\w*|commande|bestell|\bordine\b|encomenda|\border\b|ordered|arriv|arrib|przesy|zamowi|aangekomen|waiting|esperando|shown up|delivery|comanda/ },
+  { intent: "booking",
+    re: /\bcita\b|rendez-vous|termin|prenot|\bbook\b|booking|appointment|consulta\b|marcar|\bmarco\b|afspraak|\bboek\b|programez|revision|\bvisita\b|check-up|checkup|schedule|reserv|\bbuche\b|umawi/ },
+  { intent: "food_drink",
+    re: /caf(e|fe|ea)\b|coffee|kaffee|\bte\b|\btea\b|\btee\b|\bcomer\b|\beat\b|essen|mangi\w*|manger|beber|\bbere\b|\bbeau\b|drink|trinken|boire|water|acqua|agua|wasser|\beau\b|\btomar\b/ }
+];
+
+function classifyIntent(text, lang){
+  const t = norm(text);
+  if (PII_RE.test(text)) return "account_lookup";
+  if (LIFE_EVENT_RE.test(t)) return "escalate_human";
+  for (const rule of INTENT_RULES){
+    if (rule.re.test(t)) return rule.intent;
+  }
+  return "escalate_human";
+}
+
+function englishGist(intent){
+  return {
+    delivery_delay:  "Patient asks where their aligner order is / when it will arrive.",
+    pain_soreness:   "Patient asks if pain/soreness after a new aligner is normal.",
+    lost_aligner:    "Patient lost an aligner and asks what to do next.",
+    damaged_aligner: "Patient's aligner is cracked/damaged and asks if they can keep using it.",
+    booking:         "Patient asks how to book their next check-up appointment.",
+    food_drink:      "Patient asks what they can eat or drink while wearing aligners.",
+    account_lookup:  "Patient asks for a personal account / treatment-plan lookup (message contains PII).",
+    escalate_human:  "Message needs human review — emotional stakes or no clear intent match."
+  }[intent];
+}
+
+/* ---- Reply templates (tone derived from AGENT_REPLIES) ---- */
+const TEMPLATES = {
+  delivery_delay: {
+    en: "Hi! Deliveries usually take 5–7 working days from dispatch. Let me check where yours is — if it's past that, I'll chase the courier today and get back to you. Sorry for the wait!",
+    es: "¡Hola! Los pedidos suelen tardar de 5 a 7 días laborables desde el envío. Déjame comprobar el tuyo — si ya ha pasado ese plazo, reclamo al mensajero hoy mismo y te aviso. ¡Perdona la espera!",
+    fr: "Bonjour ! Les commandes prennent généralement 5 à 7 jours ouvrés après l'expédition. Je vérifie la vôtre — si ce délai est dépassé, je relance le transporteur aujourd'hui et je reviens vers vous. Désolé pour l'attente !",
+    de: "Hallo! Lieferungen dauern in der Regel 5–7 Werktage ab Versand. Ich prüfe deine Bestellung — falls diese Zeit überschritten ist, hake ich heute beim Kurier nach und melde mich bei dir. Entschuldige die Wartezeit!",
+    it: "Ciao! Le consegne richiedono di solito 5–7 giorni lavorativi dalla spedizione. Controllo subito il tuo ordine — se il termine è passato, sollecito il corriere oggi stesso e ti aggiorno. Scusa l'attesa!",
+    pt: "Olá! As encomendas costumam demorar 5 a 7 dias úteis após o envio. Vou verificar a sua — se já passou esse prazo, contacto a transportadora hoje mesmo e dou-lhe novidades. Desculpe a espera!"
+  },
+  pain_soreness: {
+    en: "Hi! Some soreness in the first 2–3 days of a new aligner is totally normal — it means it's working. It should ease off soon, and a regular painkiller is fine. If the pain is sharp or lasts longer than 3–4 days, let us know and we'll take a look.",
+    es: "¡Hola! Es totalmente normal notar molestias los primeros 2–3 días con un alineador nuevo — significa que está funcionando. Debería aliviarse pronto, y puedes tomar un analgésico normal. Si el dolor es agudo o dura más de 3–4 días, avísanos y lo revisamos.",
+    fr: "Bonjour ! Une gêne pendant les 2–3 premiers jours d'un nouvel aligneur est tout à fait normale — c'est le signe qu'il agit. Cela devrait s'atténuer rapidement, et un antidouleur classique convient. Si la douleur est vive ou dure plus de 3–4 jours, dites-le-nous et nous vérifierons.",
+    de: "Hallo! Ein leichtes Druckgefühl in den ersten 2–3 Tagen mit einem neuen Aligner ist völlig normal — das heißt, er wirkt. Es sollte bald nachlassen, ein normales Schmerzmittel ist in Ordnung. Wenn der Schmerz stechend ist oder länger als 3–4 Tage anhält, melde dich bitte bei uns.",
+    it: "Ciao! Un po' di fastidio nei primi 2–3 giorni con un nuovo allineatore è del tutto normale — significa che sta funzionando. Dovrebbe passare presto, e un normale antidolorifico va bene. Se il dolore è acuto o dura più di 3–4 giorni, faccelo sapere e controlliamo.",
+    pt: "Olá! Alguma sensibilidade nos primeiros 2–3 dias com um alinhador novo é totalmente normal — significa que está a funcionar. Deve aliviar em breve, e um analgésico comum não faz mal. Se a dor for aguda ou durar mais de 3–4 dias, avise-nos e verificamos."
+  },
+  lost_aligner: {
+    en: "Sorry to hear that! Don't jump ahead to the next set — put your previous aligner back in to hold your progress, and we'll sort a replacement. Could you tell me which aligner number you lost?",
+    es: "¡No te preocupes! No pases al siguiente. Vuelve al alineador anterior de momento para mantener el progreso y te gestionamos un recambio. ¿Me confirmas qué número perdiste?",
+    fr: "Désolé d'entendre ça ! Ne passez pas à l'aligneur suivant. Remettez l'aligneur précédent pour le moment et nous organiserons un remplacement. Pouvez-vous me dire quel numéro vous avez perdu ?",
+    de: "Das tut mir leid! Bitte wechsle nicht zum nächsten Satz — setze vorerst deinen vorherigen Aligner wieder ein, um den Fortschritt zu halten, und wir kümmern uns um einen Ersatz. Kannst du mir sagen, welche Nummer du verloren hast?",
+    it: "Mi dispiace! Non passare al set successivo — rimetti l'allineatore precedente per ora, così mantieni i progressi, e organizziamo una sostituzione. Mi confermi quale numero hai perso?",
+    pt: "Lamento! Não passe para o conjunto seguinte — volte a usar o alinhador anterior por agora para manter o progresso, e tratamos de uma substituição. Pode dizer-me que número perdeu?"
+  },
+  damaged_aligner: {
+    en: "Sorry to hear that! Please don't keep wearing a cracked aligner — it can move teeth the wrong way or irritate your gums. Switch back to your previous aligner for now and we'll arrange a replacement right away. Which aligner number is it?",
+    es: "¡Vaya, lo siento! No sigas usando un alineador agrietado — puede mover los dientes de forma incorrecta o irritar las encías. Vuelve al alineador anterior de momento y te gestionamos un recambio enseguida. ¿Qué número de alineador es?",
+    fr: "Désolé d'entendre ça ! Ne continuez pas à porter un aligneur fissuré — il peut déplacer les dents dans le mauvais sens ou irriter les gencives. Remettez l'aligneur précédent pour le moment et nous organiserons un remplacement tout de suite. Quel numéro d'aligneur est-ce ?",
+    de: "Das tut mir leid! Bitte trage einen gerissenen Aligner nicht weiter — er kann die Zähne falsch bewegen oder das Zahnfleisch reizen. Setze vorerst deinen vorherigen Aligner ein, und wir kümmern uns sofort um einen Ersatz. Welche Aligner-Nummer ist es?",
+    it: "Mi dispiace! Non continuare a indossare un allineatore crepato — può spostare i denti nel modo sbagliato o irritare le gengive. Rimetti l'allineatore precedente per ora e organizziamo subito una sostituzione. Che numero di allineatore è?",
+    pt: "Lamento! Não continue a usar um alinhador rachado — pode mover os dentes da forma errada ou irritar as gengivas. Volte ao alinhador anterior por agora e tratamos já de uma substituição. Qual é o número do alinhador?"
+  },
+  booking: {
+    en: "Hi! The easiest way is in the SmileHub app: go to 'Appointments' → 'Book a check-up' and pick a slot at your clinic. Want me to send you the direct link?",
+    es: "¡Hola! Lo más fácil es desde la app de SmileHub: entra en 'Citas' → 'Reservar revisión' y elige un hueco en tu clínica. ¿Quieres que te mande el enlace directo?",
+    fr: "Bonjour ! Le plus simple est dans l'application SmileHub : allez dans 'Rendez-vous' → 'Réserver un contrôle' et choisissez un créneau dans votre clinique. Voulez-vous que je vous envoie le lien direct ?",
+    de: "Hallo! Am einfachsten geht es in der SmileHub-App: Gehe zu 'Termine' → 'Kontrolltermin buchen' und wähle einen Slot in deiner Klinik. Soll ich dir den direkten Link schicken?",
+    it: "Ciao! Il modo più semplice è nell'app SmileHub: vai su 'Appuntamenti' → 'Prenota un controllo' e scegli uno slot nella tua clinica. Vuoi che ti mandi il link diretto?",
+    pt: "Olá! O mais fácil é na app SmileHub: vá a 'Consultas' → 'Marcar controlo' e escolha um horário na sua clínica. Quer que lhe envie o link direto?"
+  },
+  food_drink: {
+    en: "Hi! Please take your aligners out for anything other than plain water — hot drinks like coffee or tea can warp and stain them, and eating with them in can damage them. Give them a quick rinse before popping them back in.",
+    es: "¡Hola! Quítate los alineadores para todo lo que no sea agua sin gas — las bebidas calientes como el café o el té pueden deformarlos y mancharlos, y comer con ellos puestos puede dañarlos. Enjuágalos rápido antes de volver a ponértelos.",
+    fr: "Bonjour ! Retirez vos aligneurs pour tout sauf l'eau plate — les boissons chaudes comme le café ou le thé peuvent les déformer et les tacher, et manger avec peut les abîmer. Rincez-les rapidement avant de les remettre.",
+    de: "Hallo! Bitte nimm die Aligner für alles außer stillem Wasser heraus — heiße Getränke wie Kaffee oder Tee können sie verformen und verfärben, und Essen kann sie beschädigen. Danach kurz ausspülen und wieder einsetzen.",
+    it: "Ciao! Togli gli allineatori per tutto tranne l'acqua naturale — le bevande calde come caffè o tè possono deformarli e macchiarli, e mangiare con gli allineatori può danneggiarli. Sciacquali velocemente prima di rimetterli.",
+    pt: "Olá! Tire os alinhadores para tudo o que não seja água sem gás — bebidas quentes como café ou chá podem deformá-los e manchá-los, e comer com eles pode danificá-los. Passe-os por água antes de os voltar a colocar."
+  }
+};
+
+const LOCALIZED_LANGS = ["en","es","fr","de","it","pt"];
+
+/* Returns { text, localized } or null when a human must write the reply */
+function suggestReply(intent, lang){
+  const set = TEMPLATES[intent];
+  if (!set) return null;
+  if (LOCALIZED_LANGS.includes(lang)) return { text: set[lang], localized: true };
+  return { text: set.en, localized: false };
+}
+
+const NO_SUGGEST_REASON = {
+  escalate_human: "emotional or ambiguous clinical context",
+  account_lookup: "requires secure access to the patient record"
+};
+
+/* ---- Safety flags ---- */
+const STRONG_WORRY_RE = /a lot|really|worried|scar(y|ed)|preocupad|preoccup|bastante|ziemlich|davvero|loose|stressed|anxious|muchisimo|asustad|panick|beaucoup|molto male|sehr weh/;
+
+function safetyFlags(text, intent){
+  const t = norm(text);
+  const flags = [];
+  if (intent === "pain_soreness" && STRONG_WORRY_RE.test(t)){
+    flags.push({ type: "clinical", label: "Clinical — review before sending" });
+  }
+  if (PII_RE.test(text)){
+    flags.push({ type: "pii", label: "Contains PII — never paste into external tools" });
+  }
+  return flags;
+}
+
+/* ---- Urgency scoring ---- */
+const KEEP_WEARING_RE = /seguir usandolo|seguir llevando|puedo seguir|keep wearing|keep using|weiter tragen|continuer a le porter|continuare a (portarlo|indossarlo)|keep it in|still wear/;
+const ESCALATE_STAKES_RE = /wedding|married|\bboda\b|hochzeit|mariage|matrimonio|interview|colloquio|entrevista|flight|vuelo|\bvolo\b|stressed|anxious|scar(y|ed)|asustad|panick|worried|preocupad|urgent|crying|\bpain\b|duele/;
+const DELIVERY_FRUSTRATION_RE = /second time|segunda vez|over a week|more than a week|mas de una semana|mes d'una setmana|piu di una settimana|plus d'une semaine|uber einer? woche|mais de uma semana|ponad tydzie|dos semanas|two weeks|neuf jours|ten days|\b(8|9|1[0-9])\s*(days?|dias?|jours?|tage[n]?|giorni|dagen|dni|zile)\b|worried|preocupad|preoccup|frustrat/;
+
+const URGENCY_LEVELS = {
+  1: { rank: 1, label: "P1 Urgent",  color: "p1" },
+  2: { rank: 2, label: "P2 High",    color: "p2" },
+  3: { rank: 3, label: "P3 Medium",  color: "p3" },
+  4: { rank: 4, label: "P4 Routine", color: "p4" }
+};
+
+function urgencyScore(message, intent, flags){
+  const t = norm(message.text);
+  const hasClinicalFlag = flags.some(f => f.type === "clinical");
+
+  if (intent === "pain_soreness" && hasClinicalFlag)
+    return { ...URGENCY_LEVELS[1], reason: "clinical distress signals detected" };
+  if (intent === "damaged_aligner" && KEEP_WEARING_RE.test(t))
+    return { ...URGENCY_LEVELS[1], reason: "patient may keep wearing a damaged aligner" };
+  if (intent === "escalate_human" && ESCALATE_STAKES_RE.test(t))
+    return { ...URGENCY_LEVELS[1], reason: "emotional or time-critical stakes" };
+
+  if (intent === "pain_soreness")
+    return { ...URGENCY_LEVELS[2], reason: "clinical question, routine presentation" };
+  if (intent === "lost_aligner")
+    return { ...URGENCY_LEVELS[2], reason: "wrong next step risks treatment regression" };
+  if (intent === "damaged_aligner")
+    return { ...URGENCY_LEVELS[2], reason: "damaged aligner needs replacement guidance" };
+  if (intent === "account_lookup")
+    return { ...URGENCY_LEVELS[2], reason: "identity data requires secure handling" };
+  if (intent === "escalate_human")
+    return { ...URGENCY_LEVELS[2], reason: "unclassified — needs human review" };
+
+  if (intent === "delivery_delay" && DELIVERY_FRUSTRATION_RE.test(t))
+    return { ...URGENCY_LEVELS[3], reason: "delivery delay with frustration signals" };
+
+  return { ...URGENCY_LEVELS[4], reason: "routine informational request" };
+}
+
+/* ---- Full pipeline for one message ---- */
+function analyze(message){
+  const intent = classifyIntent(message.text, message.lang);
+  const flags = safetyFlags(message.text, intent);
+  const urgency = urgencyScore(message, intent, flags);
+  const suggestion = suggestReply(intent, message.lang);
+  return {
+    ...message,
+    intent, flags, urgency,
+    gist: englishGist(intent),
+    suggestion,
+    noSuggestReason: NO_SUGGEST_REASON[intent] || null,
+    status: "open",           // open | done | escalated
+    thread: [{ who: "patient", text: message.text }]
+  };
+}
+
+/* ============================================================
+   PRESENTATION CONFIG
+   ============================================================ */
+const LANG_META = {
+  es: { name: "Spanish" },
+  en: { name: "English" },
+  it: { name: "Italian" },
+  fr: { name: "French" },
+  de: { name: "German" },
+  pt: { name: "Portuguese" },
+  nl: { name: "Dutch" },
+  pl: { name: "Polish" },
+  ro: { name: "Romanian" },
+  ca: { name: "Catalan" }
+};
+
+const INTENT_META = {
+  delivery_delay:  { label: "Delivery",   bg: "#e0edff", fg: "#1d4ed8", dot: "#3b82f6" },
+  pain_soreness:   { label: "Pain",       bg: "#fce7f3", fg: "#be185d", dot: "#ec4899" },
+  lost_aligner:    { label: "Lost",       bg: "#ede9fe", fg: "#6d28d9", dot: "#8b5cf6" },
+  damaged_aligner: { label: "Damaged",    bg: "#ffedd5", fg: "#c2410c", dot: "#f97316" },
+  booking:         { label: "Booking",    bg: "#ccfbf1", fg: "#0f766e", dot: "#14b8a6" },
+  food_drink:      { label: "Food/Drink", bg: "#dcfce7", fg: "#15803d", dot: "#22c55e" },
+  account_lookup:  { label: "Account",    bg: "#e0e7ff", fg: "#4338ca", dot: "#6366f1" },
+  escalate_human:  { label: "Human",      bg: "#fee2e2", fg: "#b91c1c", dot: "#ef4444" }
+};
+
+const DEMO_SAMPLES = [
+  { lang: "es", text: "Me duele muchísimo el diente desde ayer, estoy asustada" },
+  { lang: "en", text: "My aligner just cracked and I have a wedding Saturday, panicking a bit" },
+  { lang: "de", text: "Wann kommt meine Bestellung? Schon 12 Tage!" },
+  { lang: "fr", text: "Comment réserver un rendez-vous ?" }
+];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let items = MESSAGES.map(analyze);
+let selectedId = null;
+let patientView = false;
+let demoCounter = 0;
+let glowId = null;
+
+function esc(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function getItem(id){ return items.find(i => i.id === id); }
+
+/* Queue order: urgency rank asc, then intent frequency (desc) within the level */
+function sortedItems(){
+  const freq = {};
+  for (const it of items) freq[it.intent] = (freq[it.intent] || 0) + 1;
+  return [...items].sort((a, b) =>
+    (a.urgency.rank - b.urgency.rank) ||
+    (freq[b.intent] - freq[a.intent]) ||
+    a.intent.localeCompare(b.intent) ||
+    a.id.localeCompare(b.id)
+  );
+}
+
+/* ============================================================
+   RENDERING
+   ============================================================ */
+function renderStats(){
+  const total = items.length;
+  const withSuggestion = items.filter(i => i.suggestion).length;
+  const pct = total ? Math.round(withSuggestion / total * 100) : 0;
+  const prio = {1:0,2:0,3:0,4:0};
+  for (const it of items) prio[it.urgency.rank]++;
+  const langs = new Set(items.map(i => i.lang)).size;
+  const needsHuman = items.filter(i => !i.suggestion).length;
+
+  document.getElementById("statsBar").innerHTML = `
+    <span class="stat-chip"><b>${total}</b> messages</span>
+    <span class="stat-chip"><b>${pct}%</b> auto-suggested</span>
+    <span class="stat-chip p1">P1: <b>${prio[1]}</b></span>
+    <span class="stat-chip p2">P2: <b>${prio[2]}</b></span>
+    <span class="stat-chip p3">P3: <b>${prio[3]}</b></span>
+    <span class="stat-chip p4">P4: <b>${prio[4]}</b></span>
+    <span class="stat-chip"><b>${langs}</b> languages</span>
+    <span class="stat-chip"><b>${needsHuman}</b> flagged for human</span>`;
+
+  const freq = {};
+  for (const it of items) freq[it.intent] = (freq[it.intent] || 0) + 1;
+  document.getElementById("intentStats").innerHTML =
+    Object.entries(freq)
+      .sort((a,b) => b[1] - a[1])
+      .map(([intent, n]) => {
+        const m = INTENT_META[intent];
+        return `<span class="intent-stat"><span class="dot" style="background:${m.dot}"></span>${m.label} <b>${n}</b></span>`;
+      }).join("");
+}
+
+function renderQueue(){
+  const list = sortedItems();
+  const el = document.getElementById("queueList");
+  document.getElementById("queueSub").textContent = `${items.filter(i=>i.status==="open").length} open`;
+  el.innerHTML = list.map(it => {
+    const im = INTENT_META[it.intent];
+    const statusIcon = it.status === "done"
+      ? `<span style="color:var(--green);font-weight:800">✓</span>`
+      : it.status === "escalated"
+        ? `<span style="color:var(--p1);font-weight:800">!</span>`
+        : "";
+    const flagBadges = it.flags.map(f =>
+      `<span class="flag-badge ${f.type}">${f.type === "pii" ? "PII" : "Clinical"}</span>`).join("");
+    return `
+    <div class="queue-card prio-${it.urgency.rank} ${it.id===selectedId?"selected":""} ${it.status} ${it.id===glowId?"glow":""}"
+         data-id="${it.id}" id="card-${it.id}">
+      <div class="qc-top">
+        <span class="pill ${it.urgency.color}">P${it.urgency.rank}</span>
+        <span class="lang-badge">${it.lang.toUpperCase()}</span>
+        <span class="intent-chip" style="background:${im.bg};color:${im.fg}">${im.label}</span>
+        ${flagBadges}
+      </div>
+      <div class="qc-text">${esc(it.text)}</div>
+      ${statusIcon ? `<span class="qc-status">${statusIcon}</span>` : ""}
+    </div>`;
+  }).join("");
+
+  el.querySelectorAll(".queue-card").forEach(card => {
+    card.addEventListener("click", () => selectItem(card.dataset.id));
+  });
+}
+
+function updateComposer(){
+  const it = getItem(selectedId);
+  const composer = document.getElementById("composer");
+  const input = document.getElementById("composerInput");
+  const btn = document.getElementById("composerSendBtn");
+  composer.classList.toggle("hidden", patientView);
+  const enabled = !!it && it.status !== "escalated";
+  input.disabled = !enabled;
+  btn.disabled = !enabled;
+  input.placeholder = !it
+    ? "Select a conversation first…"
+    : it.status === "escalated"
+      ? "Escalated to clinician — thread locked"
+      : "Type a reply to the patient…";
+}
+
+function renderConversation(){
+  updateComposer();
+  const el = document.getElementById("conversation");
+  const it = getItem(selectedId);
+  if (!it){
+    el.innerHTML = `<div class="thread-empty">
+      <p>Select a message from the queue to open the conversation.</p></div>`;
+    return;
+  }
+  const lm = LANG_META[it.lang] || { name: it.lang };
+  let html = `<div class="thread ${patientView ? "patient-view" : ""}">`;
+  if (patientView){
+    html += `<div class="pv-note">Patient view — how this thread looks to the patient</div>`;
+  }
+  it.thread.forEach((msg, idx) => {
+    if (msg.who === "patient"){
+      html += `<div class="bubble-row from-patient">
+        <div class="bubble patient">${esc(msg.text)}</div>
+        <div class="bubble-meta">${patientView ? "You" : `Patient · ${lm.name}`}</div>
+      </div>`;
+      if (!patientView && idx === 0){
+        html += `<div class="gist-block">EN: ${esc(it.gist)}</div>`;
+      }
+    } else {
+      html += `<div class="bubble-row from-agent">
+        <div class="bubble agent">${esc(msg.text)}</div>
+        <div class="bubble-meta">${patientView ? "SmileHub Care Team" : "Agent (you) · approved"}</div>
+      </div>`;
+    }
+  });
+  html += `</div>`;
+  el.innerHTML = html;
+  el.scrollTop = el.scrollHeight;
+}
+
+function renderAssist(){
+  const el = document.getElementById("assistPanel");
+  const it = getItem(selectedId);
+  if (!it){
+    el.innerHTML = `<div class="assist-empty">
+      <p>Assist details will appear here when you pick a message.</p></div>`;
+    return;
+  }
+  const lm = LANG_META[it.lang] || { name: it.lang };
+  const im = INTENT_META[it.intent];
+  const done = it.status === "done";
+  const escalated = it.status === "escalated";
+
+  const flagsHtml = it.flags.length
+    ? `<div class="flags-stack">` + it.flags.map(f =>
+        `<div class="flag-banner ${f.type}">${f.label}</div>`
+      ).join("") + `</div>`
+    : "";
+
+  let suggestHtml;
+  if (it.suggestion){
+    const badge = it.suggestion.localized ? "" :
+      `<span class="flag-badge nolocal">template not localized yet</span>`;
+    suggestHtml = `
+      <div>
+        <div class="suggest-label" style="margin-bottom:6px">
+          <span class="k">Suggested reply · ${lm.name}</span>${badge}
+        </div>
+        <textarea class="suggest" id="replyBox" ${done ? "disabled" : ""}>${esc(it.suggestion.text)}</textarea>
+      </div>`;
+  } else {
+    suggestHtml = `
+      <div class="no-suggest">
+        <b>Needs human — no auto-suggestion</b>
+        Reason: ${esc(it.noSuggestReason)}.
+      </div>`;
+  }
+
+  let statusHtml = "";
+  if (done) statusHtml = `<div class="sent-note">✓ Reply approved &amp; delivered to patient</div>`;
+  if (escalated) statusHtml = `<div class="esc-note">Escalated to clinician — awaiting clinical review</div>`;
+
+  el.innerHTML = `
+    <div class="assist">
+      ${statusHtml}
+      <div class="assist-grid">
+        <div class="field">
+          <div class="k">Detected language</div>
+          <div class="v">${lm.name} (${it.lang.toUpperCase()})</div>
+        </div>
+        <div class="field">
+          <div class="k">Intent</div>
+          <div class="v"><span class="intent-chip" style="background:${im.bg};color:${im.fg};font-size:12px">${im.label}</span></div>
+        </div>
+        <div class="field full">
+          <div class="k">Priority</div>
+          <div class="prio-line">
+            <span class="pill ${it.urgency.color}">${it.urgency.label}</span>
+            <span class="prio-reason">— ${esc(it.urgency.reason)}</span>
+          </div>
+        </div>
+        <div class="field full">
+          <div class="k">English summary</div>
+          <div class="v small">${esc(it.gist)}</div>
+        </div>
+      </div>
+      ${flagsHtml}
+      ${suggestHtml}
+      <div class="assist-actions">
+        <button class="btn btn-approve" id="approveBtn" ${(!it.suggestion || done) ? "disabled" : ""}>Approve &amp; Send</button>
+        <button class="btn btn-escalate" id="escalateBtn" ${escalated ? "disabled" : ""}>Escalate to clinician</button>
+      </div>
+    </div>`;
+
+  const approveBtn = document.getElementById("approveBtn");
+  if (approveBtn) approveBtn.addEventListener("click", approveAndSend);
+  const escalateBtn = document.getElementById("escalateBtn");
+  if (escalateBtn) escalateBtn.addEventListener("click", escalateToClinicianAction);
+}
+
+function renderAll(){
+  renderStats();
+  renderQueue();
+  renderConversation();
+  renderAssist();
+}
+
+/* ============================================================
+   ACTIONS
+   ============================================================ */
+function selectItem(id){
+  selectedId = id;
+  renderQueue();
+  renderConversation();
+  renderAssist();
+}
+
+function approveAndSend(){
+  const it = getItem(selectedId);
+  if (!it || !it.suggestion || it.status === "done") return;
+  const box = document.getElementById("replyBox");
+  const text = (box ? box.value : it.suggestion.text).trim();
+  if (!text) return;
+  it.thread.push({ who: "agent", text });
+  it.status = "done";
+  renderAll();
+  showToast("Delivered to patient ✓");
+}
+
+function sendComposerReply(){
+  const it = getItem(selectedId);
+  const input = document.getElementById("composerInput");
+  const text = input.value.trim();
+  if (!it || !text || it.status === "escalated") return;
+  it.thread.push({ who: "agent", text });
+  it.status = "done";
+  input.value = "";
+  renderAll();
+  showToast("Delivered to patient ✓");
+}
+
+function escalateToClinicianAction(){
+  const it = getItem(selectedId);
+  if (!it || it.status === "escalated") return;
+  it.status = "escalated";
+  renderAll();
+  showToast("Escalated to clinician");
+}
+
+let toastTimer = null;
+function showToast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+/* ============================================================
+   LIVE DEMO MODE
+   ============================================================ */
+function sendAsPatient(text, lang){
+  const clean = (text || "").trim();
+  if (!clean) return;
+  demoCounter++;
+  const id = "mL" + String(demoCounter).padStart(2, "0");
+  const item = analyze({ id, lang, text: clean });
+  items.push(item);
+  selectedId = id;
+  glowId = id;
+  renderAll();
+  const card = document.getElementById("card-" + id);
+  if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+  setTimeout(() => {
+    if (glowId === id){ glowId = null; renderQueue(); }
+  }, 1600);
+}
+
+function setupDemo(){
+  const panel = document.getElementById("demoPanel");
+  const toggleBtn = document.getElementById("demoToggleBtn");
+  const input = document.getElementById("demoInput");
+  const langSel = document.getElementById("demoLang");
+
+  toggleBtn.addEventListener("click", () => {
+    panel.classList.toggle("open");
+    toggleBtn.classList.toggle("active", panel.classList.contains("open"));
+    if (panel.classList.contains("open")) input.focus();
+  });
+
+  const send = () => {
+    sendAsPatient(input.value, langSel.value);
+    if (input.value.trim()) input.value = "";
+  };
+  document.getElementById("demoSendBtn").addEventListener("click", send);
+  input.addEventListener("keydown", e => { if (e.key === "Enter") send(); });
+
+  const holder = document.getElementById("sampleBtns");
+  DEMO_SAMPLES.forEach(s => {
+    const btn = document.createElement("button");
+    btn.className = "sample-btn";
+    btn.title = s.text;
+    btn.textContent = `${s.lang.toUpperCase()} · ${s.text}`;
+    btn.addEventListener("click", () => {
+      input.value = s.text;
+      langSel.value = s.lang;
+      sendAsPatient(s.text, s.lang);
+      input.value = "";
+    });
+    holder.appendChild(btn);
+  });
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+document.getElementById("patientViewToggle").addEventListener("change", e => {
+  patientView = e.target.checked;
+  renderConversation();
+});
+
+document.getElementById("composerSendBtn").addEventListener("click", sendComposerReply);
+document.getElementById("composerInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") sendComposerReply();
+});
+
+setupDemo();
+renderAll();
+/* Pre-select the top item so the console never opens empty */
+selectItem(sortedItems()[0].id);
+</script>
+</body>
+</html>
